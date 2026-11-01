@@ -38,11 +38,13 @@ dependencies:
   protobuf: ^6.0.0
   grpc: ^5.1.0
   flutter_markdown_plus: ^1.0.12
-  nitrite: ^2.0.4
   nitrite_hive_adapter: ^2.0.4
   path: ^1.9.1
   uuid: ^4.6.0
   flutter_riverpod: ^2.6.1
+  json_serializable: ^6.15.2
+  json_annotation: ^4.12.0
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

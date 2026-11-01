@@ -1,18 +1,18 @@
 package models
 
 type AssistantMessage struct {
-	IsThinking bool
-	Text string
+	IsThinking bool   `json:"isThinking"`
+	Text       string `json:"text"`
 }
 
 type ChatMessage struct {
-	Assistant AssistantMessage
-	User string
+	Assistant AssistantMessage `json:"assistant"`
+	User      string           `json:"user"`
 }
 
 type ConversationItem struct {
-	Id string
-	Title string
-	History []ConversationItem
-	LastUpdated string
+	Id          string        `json:"id"`
+	Title       string        `json:"title"`
+	History     []ChatMessage `json:"history"`
+	LastUpdated string        `json:"lastUpdated"`
 }

@@ -9,4 +9,5 @@
 		},
 		"editor.defaultFormatter": "golang.go"
 	},
+	"cmake.ignoreCMakeListsMissing": true,
 }

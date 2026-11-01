@@ -1,11 +1,8 @@
-import 'package:nitrite/nitrite.dart';
+import 'package:json_annotation/json_annotation.dart';
+part 'database_types.g.dart';
 
-part 'database_types.no2.dart';
-
-@Convertable()
-@Entity(name: 'history')
-class ConversationItem with _$ConversationItemEntityMixin {
-  @Id()
+@JsonSerializable()
+class ConversationItem {
   String id;
   String title;
   List<ChatMessage> history;
@@ -17,20 +14,35 @@ class ConversationItem with _$ConversationItemEntityMixin {
     required this.history,
     required this.lastUpdated,
   });
+
+  factory ConversationItem.fromJson(Map<String, dynamic> json) =>
+      _$ConversationItemFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ConversationItemToJson(this);
 }
 
-@Convertable()
+@JsonSerializable()
 class ChatMessage {
   final AssistantMessage assistant;
   final String user;
 
   ChatMessage({required this.assistant, required this.user});
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) =>
+      _$ChatMessageFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ChatMessageToJson(this);
 }
 
-@Convertable()
+@JsonSerializable()
 class AssistantMessage {
   bool isThinking;
   String text;
 
   AssistantMessage({required this.isThinking, required this.text});
+
+  factory AssistantMessage.fromJson(Map<String, dynamic> json) =>
+      _$AssistantMessageFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AssistantMessageToJson(this);
 }

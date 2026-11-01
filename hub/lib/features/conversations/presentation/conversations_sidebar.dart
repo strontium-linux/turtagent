@@ -49,10 +49,7 @@ class _ConversationsSidebarState extends ConsumerState<ConversationsSidebar> {
                   itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String>>[
                     PopupMenuItem<String>(
                       value: 'delete',
-                      child: _buildPopupContent(
-                        Icons.delete_outlined,
-                        'Delete',
-                      ),
+                      child: _buildPopupContent(Icons.delete_rounded, 'Delete'),
                     ),
                   ],
                 ),

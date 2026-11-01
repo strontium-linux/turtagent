@@ -1,37 +1,14 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nitrite/nitrite.dart';
-import 'package:nitrite_hive_adapter/nitrite_hive_adapter.dart';
-import 'package:path/path.dart' as path;
 import 'package:turtagent/core/data/models/chat_types.dart';
 import 'package:turtagent/core/data/models/database_types.dart';
+import 'package:http/http.dart' as http;
 
 class _ConversationsNotifier extends AsyncNotifier<Conversations> {
-  late Nitrite _db;
-
   @override
   Future<Conversations> build() async {
-    final String? home = Platform.environment['HOME'];
-    final String storageDir = '.local/share/turtagent/';
-    final String dbDir = 'database/';
-    final String filename = 'main';
-
-    final String dbPath = path.join(home ?? '', storageDir, dbDir, filename);
-
-    var storeModule = HiveModule.withConfig()
-        .crashRecovery(true)
-        .path(dbPath)
-        .build();
-
-    _db = await Nitrite.builder()
-        .loadModule(storeModule)
-        .registerEntityConverter(ConversationItemConverter())
-        .registerEntityConverter(ChatMessageConverter())
-        .registerEntityConverter(AssistantMessageConverter())
-        .openOrCreate();
-
-    return await getHistory(10);
+    return await _getConversations(List.empty());
   }
 
   Future<void> refresh() async {
@@ -40,66 +17,105 @@ class _ConversationsNotifier extends AsyncNotifier<Conversations> {
   }
 
   Future<Conversations> getHistory(int amountToLoad) async {
-    final repository = await _db.getRepository<ConversationItem>(
-      key: 'history',
-    );
-    final history = await repository
-        .find(findOptions: FindOptions(limit: amountToLoad))
-        .toList();
-    history.sort((a, b) => b.lastUpdated.compareTo(a.lastUpdated));
-    return history;
+    return await _getConversations(state.value ?? List.empty());
   }
 
+  // Function is redundant - part of old legacy codebase but just keep it here
   Future<void> addHistory(ConversationItem item) async {
     final currentHistory = state.valueOrNull ?? [];
     state = await AsyncValue.guard(() async {
-      final repository = await _db.getRepository<ConversationItem>(
-        key: 'history',
-      );
-      await repository.insert(item);
-      await _db.commit();
-      debugPrint('Successfully inserted item into repository.');
-      return [item, ...currentHistory];
+      return await _upsertConversation(item, currentHistory);
     });
   }
 
   Future<void> updateConversation(ConversationItem item) async {
     final currentHistory = state.valueOrNull ?? [];
     state = await AsyncValue.guard(() async {
-      final repository = await _db.getRepository<ConversationItem>(
-        key: 'history',
-      );
-      await repository.update(where('id').eq(item.id), item);
-      await _db.commit();
-
-      final updatedHistory = currentHistory.map((h) {
-        if (h.id == item.id) {
-          return item;
-        }
-        return h;
-      }).toList();
-
-      debugPrint('Successfully updated conversation.');
-
-      return updatedHistory;
+      return await _upsertConversation(item, currentHistory);
     });
+  }
+
+  Future<List<ConversationItem>> _upsertConversation(
+    ConversationItem item,
+    List<ConversationItem> currentHistory,
+  ) async {
+    final url = Uri.parse('http://localhost:8080/conversations/add');
+    final headers = {'Content-Type': 'application/json'};
+    final body = jsonEncode(item.toJson());
+
+    final response = await http.post(url, headers: headers, body: body);
+
+    if (response.statusCode == 200) {
+      debugPrint('Successfully updated conversation.');
+    } else {
+      debugPrint('Failed to update conversation.');
+      return currentHistory;
+    }
+
+    final updatedHistory = (jsonDecode(response.body) as List<dynamic>).map((
+      h,
+    ) {
+      return ConversationItem.fromJson(h);
+    }).toList();
+
+    return updatedHistory;
+  }
+
+  Future<List<ConversationItem>> _getConversations(
+    List<ConversationItem> currentHistory,
+  ) async {
+    final url = Uri.parse('http://localhost:8080/conversations/get');
+    final headers = {'Content-Type': 'application/json'};
+
+    final response = await http.get(url, headers: headers);
+
+    if (response.statusCode == 200) {
+      debugPrint('Successfully fetched conversations.');
+    } else {
+      debugPrint('Failed to fetch conversations.');
+      return currentHistory;
+    }
+
+    final updatedHistory = (jsonDecode(response.body) as List<dynamic>).map((
+      h,
+    ) {
+      return ConversationItem.fromJson(h);
+    }).toList();
+
+    return updatedHistory;
+  }
+
+  Future<List<ConversationItem>> _removeConversation(
+    ConversationItem item,
+    List<ConversationItem> currentHistory,
+  ) async {
+    final url = Uri.parse('http://localhost:8080/conversations/delete');
+    final headers = {'Content-Type': 'application/json'};
+    final body = jsonEncode(item.toJson());
+
+    final response = await http.delete(url, headers: headers, body: body);
+
+    if (response.statusCode == 200) {
+      debugPrint('Successfully deleted conversation.');
+    } else {
+      debugPrint('Failed to delete conversation.');
+      return currentHistory;
+    }
+
+    final updatedHistory = (jsonDecode(response.body) as List<dynamic>).map((
+      h,
+    ) {
+      return ConversationItem.fromJson(h);
+    }).toList();
+
+    return updatedHistory;
   }
 
   Future<void> deleteConversation(ConversationItem item) async {
     final currentHistory = state.valueOrNull ?? [];
     state = await AsyncValue.guard(() async {
-      final repository = await _db.getRepository<ConversationItem>(
-        key: 'history',
-      );
-      await repository.removeOne(item);
-      await _db.commit();
-      currentHistory.remove(item);
-      return currentHistory;
+      return await _removeConversation(item, currentHistory);
     });
-  }
-
-  Future<void> close() async {
-    await _db.close();
   }
 }
 

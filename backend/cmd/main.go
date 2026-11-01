@@ -21,7 +21,7 @@ func main() {
 	port := ":50707"
 	listener, err := net.Listen("tcp", port)
 	if err != nil {
-		log.Fatalf("Failed to bind to port %s\n", err)
+		log.Fatalf("Failed to bind to port %s", err)
 	}
 
 	go mouse.DetectMouse()
@@ -29,13 +29,18 @@ func main() {
 	mux := http.NewServeMux()
 
 	if conversationsHandler, err := server.InitConversationsHandler(); err != nil {
-		log.Fatalf("error while initiating conversations handler: %v\n", err)
+		log.Fatalf("error while initiating conversations handler: %v", err)
 	} else {
 		mux.HandleFunc("/conversations/get", conversationsHandler.Get)
 		mux.HandleFunc("/conversations/add", conversationsHandler.Add)
+		mux.HandleFunc("/conversations/delete", conversationsHandler.Delete)
 	}
 
-	go http.ListenAndServe("127.0.0.8080", mux)
+	go func() {
+		port := "8080"
+		http.ListenAndServe("localhost:"+port, mux)
+		log.Printf("http server listening on port %s", port)
+	}()
 
 	grpcServer := grpc.NewServer()
 

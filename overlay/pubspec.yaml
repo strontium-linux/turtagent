@@ -39,11 +39,14 @@ dependencies:
   flutter_markdown_plus: ^1.0.7
   dynamic_color: ^1.8.1
   flutter_single_instance: ^1.1.2
-  nitrite: ^2.0.4
   nitrite_hive_adapter: ^2.0.4
   path: ^1.9.1
   uuid: ^4.6.0
   flutter_riverpod: ^2.6.1
+  http: ^1.6.0
+  json_serializable: ^6.15.2
+  json_annotation: ^4.12.0
+  build_runner: ^2.15.1
 
 dev_dependencies:
   flutter_test:

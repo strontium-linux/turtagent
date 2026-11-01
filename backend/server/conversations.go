@@ -34,6 +34,10 @@ func (cr *ConversationsReceiver) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if conversations == nil {
+		conversations = make([]models.ConversationItem, 0)
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(conversations); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -59,6 +63,49 @@ func (cr *ConversationsReceiver) Add(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	conversations, err := cr.DatabaseReceiver.GetConversationItems()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if conversations == nil {
+		conversations = make([]models.ConversationItem, 0)
+	}
+
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(conversationItem)
+	json.NewEncoder(w).Encode(append(conversations, conversationItem))
+}
+
+func (cr *ConversationsReceiver) Delete(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodDelete {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	defer r.Body.Close()
+
+	var conversationItem models.ConversationItem
+	if err := json.NewDecoder(r.Body).Decode(&conversationItem); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := cr.DatabaseReceiver.DeleteConversationItem(conversationItem); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	conversations, err := cr.DatabaseReceiver.GetConversationItems()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if conversations == nil {
+		conversations = make([]models.ConversationItem, 0)
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(append(conversations, conversationItem))
 }

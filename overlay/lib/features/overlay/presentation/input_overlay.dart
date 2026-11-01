@@ -81,17 +81,17 @@ class _InputOverlayState extends State<InputOverlay> {
               ),
               IconButton(
                 onPressed: () => {},
-                icon: const Icon(Icons.mic),
+                icon: const Icon(Icons.mic_rounded),
                 color: theme.colorScheme.onSurface,
               ),
               _isGenerating
                   ? IconButton.filledTonal(
                       onPressed: _onStop,
-                      icon: const Icon(Icons.stop),
+                      icon: const Icon(Icons.stop_rounded),
                     )
                   : IconButton.filled(
                       onPressed: _onSend,
-                      icon: const Icon(Icons.send),
+                      icon: const Icon(Icons.send_rounded),
                     ),
             ],
           ),

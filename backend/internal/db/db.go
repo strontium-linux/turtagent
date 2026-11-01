@@ -24,7 +24,7 @@ func InitDb() (*DatabaseReceiver, error) {
 	databaseLocation := filepath.Join(home, storageDir, dbDir)
 
 	db, err := badger.Open(badger.DefaultOptions(databaseLocation))
-	if (err != nil) {
+	if err != nil {
 		return nil, err
 	}
 
@@ -47,7 +47,7 @@ func (r *DatabaseReceiver) GetConversationItems() ([]models.ConversationItem, er
 		it := txn.NewIterator(opts)
 		defer it.Close()
 
-		prefix := []byte("conversations:")
+		prefix := []byte("conversation:")
 
 		for it.Seek(prefix); it.ValidForPrefix(prefix); it.Next() {
 			item := it.Item()
@@ -70,7 +70,7 @@ func (r *DatabaseReceiver) GetConversationItems() ([]models.ConversationItem, er
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return items, nil
 }
 
@@ -78,12 +78,12 @@ func (r *DatabaseReceiver) AddConversationItem(item models.ConversationItem) err
 	err := r.Db.Update(func(txn *badger.Txn) error {
 		key := []byte("conversation:" + item.Id)
 
-		data, err := json.Marshal(item);
+		data, err := json.Marshal(item)
 		if err != nil {
 			return err
 		}
 
-        return txn.Set(key, data)
+		return txn.Set(key, data)
 	})
 	if err != nil {
 		return err
@@ -92,3 +92,13 @@ func (r *DatabaseReceiver) AddConversationItem(item models.ConversationItem) err
 	return nil
 }
 
+func (r *DatabaseReceiver) DeleteConversationItem(item models.ConversationItem) error {
+	err := r.Db.Update(func(txn *badger.Txn) error {
+		return txn.Delete([]byte("conversation:" + item.Id))
+	})
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
