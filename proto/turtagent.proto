@@ -10,6 +10,7 @@ service TurtAgentStreamService {
 
 message PromptRequest {
 	string prompt = 1;
+	string id = 2;
 }
 
 message PromptResponse {

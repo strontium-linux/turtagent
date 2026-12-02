@@ -15,10 +15,9 @@ import (
 )
 
 type OllamaRequest struct {
-	Ctx     context.Context
-	Client  *api.Client
-	Model   string
-	History []api.Message
+	Ctx    context.Context
+	Client *api.Client
+	Model  string
 }
 
 func InitializeOllama() *OllamaRequest {
@@ -44,6 +43,7 @@ func InitializeOllama() *OllamaRequest {
 		}
 	}
 
+	// TODO: make sure this works in the OS
 	if hasModel == false {
 		cmd := exec.Command("sh", "-c", "cd ../model && chmod +x ./buildmodel.sh && ./buildmodel.sh")
 
@@ -53,18 +53,15 @@ func InitializeOllama() *OllamaRequest {
 		}
 	}
 
-	conversationHistory := []api.Message{}
-
 	return &OllamaRequest{
-		Ctx:     ctx,
-		Client:  client,
-		Model:   model,
-		History: conversationHistory,
+		Ctx:    ctx,
+		Client: client,
+		Model:  model,
 	}
 }
 
-func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, bool) error) error {
-	r.History = append(r.History, api.Message{
+func (r *OllamaRequest) GenerateFromText(history []api.Message, message string, sendChunk func(string, bool) error) error {
+	history = append(history, api.Message{
 		Role:    "user",
 		Content: message,
 	})
@@ -76,7 +73,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 	fmt.Printf("Skills: %s\n", skills)
 
-	r.History = append(r.History, api.Message{
+	history = append(history, api.Message{
 		Role:    "system",
 		Content: "Available skills (use get_skill if required):\n" + skills,
 	})
@@ -87,7 +84,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 		req := &api.ChatRequest{
 			Model:    r.Model,
 			Think:    &api.ThinkValue{Value: "medium"},
-			Messages: r.History,
+			Messages: history,
 			Tools: []api.Tool{
 				tools.GetWindowsTool(),
 				tools.GetPlasmoidTool(),
@@ -130,14 +127,14 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 		}
 
 		if len(toolCalls) == 0 {
-			r.History = append(r.History, api.Message{
+			history = append(history, api.Message{
 				Role:    "assistant",
 				Content: finalResp,
 			})
 			return nil
 		}
 
-		r.History = append(r.History, api.Message{
+		history = append(history, api.Message{
 			Role:      "assistant",
 			Content:   finalResp,
 			ToolCalls: toolCalls,
@@ -147,7 +144,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 			switch toolCall.Function.Name {
 			case "get_windows":
 				windows := tools.GetWindows()
-				r.History = append(r.History, api.Message{
+				history = append(history, api.Message{
 					Role:    "tool",
 					Content: windows,
 				})
@@ -155,7 +152,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 			case "create_plasmoid_widget":
 				jsonBytes, err := json.Marshal(toolCall.Function.Arguments)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while creating plasmoid widget.",
 					})
@@ -164,7 +161,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				var plasmoidArgs tools.PlasmoidArguments
 				if err := json.Unmarshal(jsonBytes, &plasmoidArgs); err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while creating plasmoid widget.",
 					})
@@ -173,14 +170,14 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				if err := tools.CreatePlasmoid(plasmoidArgs.Id, plasmoidArgs.Title, plasmoidArgs.Description, plasmoidArgs.Body); err != nil {
 					fmt.Printf("An error occurred while creating plasmoid: %v\n", err)
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: fmt.Sprintf("An error occurred while creating plasmoid widget: %v", err),
 					})
 					break
 				}
 
-				r.History = append(r.History, api.Message{
+				history = append(history, api.Message{
 					Role:    "tool",
 					Content: "Successfully created plasmoid widget. Tell the user that the widget is ready to be added to their desktop.",
 				})
@@ -188,7 +185,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 			case "create_file":
 				jsonBytes, err := json.Marshal(toolCall.Function.Arguments)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while creating file.",
 					})
@@ -197,7 +194,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				var fileArgs tools.CreateFileArgs
 				if err := json.Unmarshal(jsonBytes, &fileArgs); err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while creating file.",
 					})
@@ -205,14 +202,14 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 				}
 
 				if err := tools.CreateFile(fileArgs.Name, fileArgs.Dir, fileArgs.Content); err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: fmt.Sprintf("An error occurred while creating file: %v", err),
 					})
 					break
 				}
 
-				r.History = append(r.History, api.Message{
+				history = append(history, api.Message{
 					Role:    "tool",
 					Content: "Successfully created file.",
 				})
@@ -220,7 +217,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 			case "list_directory":
 				jsonBytes, err := json.Marshal(toolCall.Function.Arguments)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while listing directory.",
 					})
@@ -229,7 +226,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				var dirArgs tools.ListDirArgs
 				if err := json.Unmarshal(jsonBytes, &dirArgs); err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while listing directory.",
 					})
@@ -238,7 +235,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				contents, err := tools.ListDirectory(dirArgs.Directory)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: fmt.Sprintf("An error occurred while listing directory: %v", err),
 					})
@@ -247,7 +244,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				fmt.Println("Directory contents: " + contents)
 
-				r.History = append(r.History, api.Message{
+				history = append(history, api.Message{
 					Role:    "tool",
 					Content: contents,
 				})
@@ -255,7 +252,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 			case "get_skill":
 				jsonBytes, err := json.Marshal(toolCall.Function.Arguments)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while getting skill.",
 					})
@@ -264,7 +261,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				var getSkillArgs tools.GetSkillArgs
 				if err := json.Unmarshal(jsonBytes, &getSkillArgs); err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while getting skill.",
 					})
@@ -273,14 +270,14 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 
 				skill, err := tools.GetSkill(getSkillArgs.Name)
 				if err != nil {
-					r.History = append(r.History, api.Message{
+					history = append(history, api.Message{
 						Role:    "tool",
 						Content: "An error occurred while getting skill.",
 					})
 					break
 				}
 
-				r.History = append(r.History, api.Message{
+				history = append(history, api.Message{
 					Role:    "tool",
 					Content: skill,
 				})
@@ -294,7 +291,7 @@ func (r *OllamaRequest) GenerateFromText(message string, sendChunk func(string, 
 				fmt.Fprintf(&builder, "%s. %s", strconv.Itoa(i+1), tool)
 			}
 
-			fmt.Println(r.History)
+			fmt.Println(history)
 		}
 	}
 }

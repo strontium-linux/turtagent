@@ -35,7 +35,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   Widget build(BuildContext context) {
     final chatContainer = ChatContainer(controller: _chatContainerController);
 
-    _chatContainerController.setChat(null);
+    _newChat();
 
     return DynamicColorBuilder(
       builder: (ColorScheme? light, ColorScheme? dark) {
@@ -55,7 +55,15 @@ class _MyAppState extends ConsumerState<MyApp> {
             scaffoldBackgroundColor: dark.surface,
           ),
           home: Scaffold(
-            appBar: AppBar(title: const Text('Turtagent Hub')),
+            appBar: AppBar(
+              title: const Text('Turtagent Hub'),
+              actions: [
+                IconButton(
+                  onPressed: _newChat,
+                  icon: const Icon(Icons.chat_rounded),
+                ),
+              ],
+            ),
             drawer: Drawer(
               child: ConversationsSidebar(
                 chatContainerController: _chatContainerController,
@@ -66,5 +74,9 @@ class _MyAppState extends ConsumerState<MyApp> {
         );
       },
     );
+  }
+
+  void _newChat() {
+    _chatContainerController.setChat(null);
   }
 }

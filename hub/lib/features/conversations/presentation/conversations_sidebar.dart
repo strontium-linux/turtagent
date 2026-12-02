@@ -18,6 +18,15 @@ class ConversationsSidebar extends ConsumerStatefulWidget {
 
 class _ConversationsSidebarState extends ConsumerState<ConversationsSidebar> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(conversationsProvider.notifier).refresh();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final conversationsState = ref.watch(conversationsProvider);
 
