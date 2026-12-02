@@ -5,6 +5,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"turtagent/backend/internal/db"
 	"turtagent/backend/internal/mouse"
 	"turtagent/backend/internal/ollama"
 	"turtagent/backend/proto"
@@ -28,7 +29,12 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	if conversationsHandler, err := server.InitConversationsHandler(); err != nil {
+	r, err := db.InitDb()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if conversationsHandler, err := server.InitConversationsHandler(r); err != nil {
 		log.Fatalf("error while initiating conversations handler: %v", err)
 	} else {
 		mux.HandleFunc("/conversations/get", conversationsHandler.Get)
@@ -45,7 +51,8 @@ func main() {
 	grpcServer := grpc.NewServer()
 
 	turtAgentServer := &proto.Server{
-		Ollama: ollamaRegistry,
+		Ollama:   ollamaRegistry,
+		Database: r,
 	}
 
 	pb.RegisterTurtAgentStreamServiceServer(grpcServer, turtAgentServer)

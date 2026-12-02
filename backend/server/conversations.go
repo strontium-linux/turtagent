@@ -11,12 +11,7 @@ type ConversationsReceiver struct {
 	DatabaseReceiver *db.DatabaseReceiver
 }
 
-func InitConversationsHandler() (*ConversationsReceiver, error) {
-	r, err := db.InitDb()
-	if err != nil {
-		return nil, err
-	}
-
+func InitConversationsHandler(r *db.DatabaseReceiver) (*ConversationsReceiver, error) {
 	return &ConversationsReceiver{
 		DatabaseReceiver: r,
 	}, nil
