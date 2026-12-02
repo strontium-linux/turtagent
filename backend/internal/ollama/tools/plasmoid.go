@@ -74,7 +74,7 @@ func GetPlasmoidTool() api.Tool {
 }
 
 func CreatePlasmoid(id string, title string, description string, body string) error {
-	fullID := fmt.Sprintf("dev.ingstudios.turtlinux.turtagent.%s", id)
+	fullID := fmt.Sprintf("dev.ingstudios.strontium.turtagent.%s", id)
 
 	metadataObj := PlasmoidMetadata{
 		KPlugin: KPluginData{

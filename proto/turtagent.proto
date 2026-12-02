@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package dev.ingstudios.turtlinux.turtagent;
+package dev.ingstudios.strontium.turtagent;
 
 option go_package = "./protobuf";
 

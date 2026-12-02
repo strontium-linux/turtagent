@@ -17,5 +17,5 @@ cd ../
 
 cp ./backend/assets/icons/turtagent-plasmoid.svg ~/.local/share/icons/hicolor/scalable/apps/
 gtk-update-icon-cache
-rm ~/.local/share/applications/dev.ingstudios.turtlinux.turtagent.overlay.desktop
-cp -r ./assets/dev.ingstudios.turtlinux.turtagent.overlay.desktop ~/.local/share/applications/dev.ingstudios.turtlinux.turtagent.overlay.desktop
+rm ~/.local/share/applications/dev.ingstudios.strontium.turtagent.overlay.desktop
+cp -r ./assets/dev.ingstudios.strontium.turtagent.overlay.desktop ~/.local/share/applications/dev.ingstudios.strontium.turtagent.overlay.desktop
