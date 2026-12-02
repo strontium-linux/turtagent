@@ -74,6 +74,30 @@ func (r *DatabaseReceiver) GetConversationItems() ([]models.ConversationItem, er
 	return items, nil
 }
 
+func (r *DatabaseReceiver) GetConversationItem(id string) (*models.ConversationItem, error) {
+	var item *models.ConversationItem
+
+	err := r.Db.View(func(txn *badger.Txn) error {
+		it, err := txn.Get([]byte("conversation:" + id))
+		if err != nil {
+			return err
+		}
+		return it.Value(func(val []byte) error {
+			var convItem models.ConversationItem
+			if err := json.Unmarshal(val, &convItem); err != nil {
+				return err
+			}
+			item = &convItem
+			return nil
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return item, nil
+}
+
 func (r *DatabaseReceiver) AddConversationItem(item models.ConversationItem) error {
 	err := r.Db.Update(func(txn *badger.Txn) error {
 		key := []byte("conversation:" + item.Id)

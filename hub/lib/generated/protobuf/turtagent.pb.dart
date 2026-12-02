@@ -19,9 +19,11 @@ export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 class PromptRequest extends $pb.GeneratedMessage {
   factory PromptRequest({
     $core.String? prompt,
+    $core.String? id,
   }) {
     final result = create();
     if (prompt != null) result.prompt = prompt;
+    if (id != null) result.id = id;
     return result;
   }
 
@@ -36,9 +38,11 @@ class PromptRequest extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'PromptRequest',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'turtagent'),
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'dev.ingstudios.strontium.turtagent'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'prompt')
+    ..aOS(2, _omitFieldNames ? '' : 'id')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -68,6 +72,15 @@ class PromptRequest extends $pb.GeneratedMessage {
   $core.bool hasPrompt() => $_has(0);
   @$pb.TagNumber(1)
   void clearPrompt() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get id => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set id($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearId() => $_clearField(2);
 }
 
 class PromptResponse extends $pb.GeneratedMessage {
@@ -94,7 +107,8 @@ class PromptResponse extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'PromptResponse',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'turtagent'),
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'dev.ingstudios.strontium.turtagent'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'textChunk')
     ..aOB(2, _omitFieldNames ? '' : 'isThinking')

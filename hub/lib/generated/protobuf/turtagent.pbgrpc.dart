@@ -20,7 +20,8 @@ import 'turtagent.pb.dart' as $0;
 
 export 'turtagent.pb.dart';
 
-@$pb.GrpcServiceName('turtagent.TurtAgentStreamService')
+@$pb.GrpcServiceName(
+    'dev.ingstudios.strontium.turtagent.TurtAgentStreamService')
 class TurtAgentStreamServiceClient extends $grpc.Client {
   /// The hostname for this service.
   static const $core.String defaultHost = '';
@@ -44,16 +45,18 @@ class TurtAgentStreamServiceClient extends $grpc.Client {
 
   // method descriptors
 
-  static final _$generateResponse =
-      $grpc.ClientMethod<$0.PromptRequest, $0.PromptResponse>(
-          '/turtagent.TurtAgentStreamService/GenerateResponse',
-          ($0.PromptRequest value) => value.writeToBuffer(),
-          $0.PromptResponse.fromBuffer);
+  static final _$generateResponse = $grpc.ClientMethod<$0.PromptRequest,
+          $0.PromptResponse>(
+      '/dev.ingstudios.strontium.turtagent.TurtAgentStreamService/GenerateResponse',
+      ($0.PromptRequest value) => value.writeToBuffer(),
+      $0.PromptResponse.fromBuffer);
 }
 
-@$pb.GrpcServiceName('turtagent.TurtAgentStreamService')
+@$pb.GrpcServiceName(
+    'dev.ingstudios.strontium.turtagent.TurtAgentStreamService')
 abstract class TurtAgentStreamServiceBase extends $grpc.Service {
-  $core.String get $name => 'turtagent.TurtAgentStreamService';
+  $core.String get $name =>
+      'dev.ingstudios.strontium.turtagent.TurtAgentStreamService';
 
   TurtAgentStreamServiceBase() {
     $addMethod($grpc.ServiceMethod<$0.PromptRequest, $0.PromptResponse>(
