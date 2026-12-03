@@ -20,12 +20,14 @@ const PromptRequest$json = {
   '1': 'PromptRequest',
   '2': [
     {'1': 'prompt', '3': 1, '4': 1, '5': 9, '10': 'prompt'},
+    {'1': 'id', '3': 2, '4': 1, '5': 9, '10': 'id'},
   ],
 };
 
 /// Descriptor for `PromptRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List promptRequestDescriptor = $convert
-    .base64Decode('Cg1Qcm9tcHRSZXF1ZXN0EhYKBnByb21wdBgBIAEoCVIGcHJvbXB0');
+final $typed_data.Uint8List promptRequestDescriptor = $convert.base64Decode(
+    'Cg1Qcm9tcHRSZXF1ZXN0EhYKBnByb21wdBgBIAEoCVIGcHJvbXB0Eg4KAmlkGAIgASgJUgJpZA'
+    '==');
 
 @$core.Deprecated('Use promptResponseDescriptor instead')
 const PromptResponse$json = {

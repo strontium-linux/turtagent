@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:grpc/grpc.dart';
+import 'package:turtagent/core/data/models/database_types.dart';
 import 'package:turtagent/generated/protobuf/turtagent.pbgrpc.dart';
 
 class AgentRpcService {
@@ -15,19 +17,24 @@ class AgentRpcService {
     _client = TurtAgentStreamServiceClient(_channel);
   }
 
-  Stream<({bool isThinking, String text})> streamPrompt(
-    String userPrompt,
-  ) async* {
+  Stream<AssistantMessage> streamPrompt(String userPrompt, String id) async* {
     await cancelCurrentStream();
 
-    final request = PromptRequest()..prompt = userPrompt;
+    debugPrint('ID: $id');
+
+    final request = PromptRequest()
+      ..prompt = userPrompt
+      ..id = id;
 
     try {
       _currentStream = _client.generateResponse(request);
 
       await for (final response in _currentStream!) {
         if (response.textChunk.isNotEmpty) {
-          yield (isThinking: response.isThinking, text: response.textChunk);
+          yield AssistantMessage(
+            isThinking: response.isThinking,
+            text: response.textChunk,
+          );
         }
 
         if (response.isFinal) break;
@@ -35,7 +42,7 @@ class AgentRpcService {
     } catch (error) {
       if ((error as GrpcError).codeName == 'CANCELLED') return;
 
-      yield (
+      yield AssistantMessage(
         isThinking: false,
         text: 'Error: Lost connection to turtagent daemon',
       );

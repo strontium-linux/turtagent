@@ -62,7 +62,7 @@ class _AgentOverlayState extends ConsumerState<AgentOverlay> {
       _showResponseOverlay = true;
 
       _responseStream = _agentRpcService
-          .streamPrompt(prompt)
+          .streamPrompt(_currentChat.id, prompt)
           .asBroadcastStream();
       _responseStream.listen(
         (data) {
