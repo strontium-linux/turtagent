@@ -72,7 +72,7 @@ class _InputOverlayState extends State<InputOverlay> {
                   controller: _promptTextController,
                   keyboardType: TextInputType.text,
                   decoration: InputDecoration(
-                    hintText: 'Ask Tutel',
+                    hintText: 'Ask Strontium',
                     border: InputBorder.none,
                     fillColor: theme.colorScheme.surface,
                   ),

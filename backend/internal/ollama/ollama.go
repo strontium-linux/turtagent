@@ -28,7 +28,7 @@ func InitializeOllama() *OllamaRequest {
 
 	ctx := context.Background()
 
-	model := "tutel:latest"
+	model := "strontiumagent:latest"
 
 	modelsResp, err := client.List(ctx)
 	if err != nil {

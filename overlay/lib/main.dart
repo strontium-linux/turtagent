@@ -40,6 +40,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         dark = dark ?? ColorScheme.fromSeed(seedColor: Color(0xFF00A1BC));
 
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           themeMode: ThemeMode.system,
           theme: ThemeData(
             useMaterial3: true,

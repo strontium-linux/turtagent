@@ -33,7 +33,7 @@ class _ConversationsSidebarState extends ConsumerState<ConversationsSidebar> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        DrawerHeader(child: const Text('Turtagent Hub')),
+        DrawerHeader(child: const Text('Strontium Agent Hub')),
         conversationsState.when(
           data: (conversations) => Column(
             children: conversations.map((el) {

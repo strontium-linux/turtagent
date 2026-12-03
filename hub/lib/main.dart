@@ -43,6 +43,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         dark = dark ?? ColorScheme.fromSeed(seedColor: Color(0xFF00A1BC));
 
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           themeMode: ThemeMode.system,
           theme: ThemeData(
             useMaterial3: true,
@@ -56,11 +57,13 @@ class _MyAppState extends ConsumerState<MyApp> {
           ),
           home: Scaffold(
             appBar: AppBar(
-              title: const Text('Turtagent Hub'),
+              title: const Text('Strontium Agent Hub'),
+              actionsPadding: const EdgeInsets.only(right: 8),
               actions: [
                 IconButton(
                   onPressed: _newChat,
                   icon: const Icon(Icons.chat_rounded),
+                  tooltip: 'New chat',
                 ),
               ],
             ),

@@ -1,5 +1,5 @@
 #!/bin/bash
 
-ollama create tutel -f ./Modelfile.kai
+ollama create strontiumagent -f ./Modelfile.strontium
 
 ollama create cmdchecker -f ./Modelfile.cmdchecker
