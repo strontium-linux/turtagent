@@ -2,6 +2,7 @@ package db
 
 import (
 	"encoding/json"
+	"log"
 	"os"
 	"path/filepath"
 	"turtagent/backend/internal/models"
@@ -76,6 +77,8 @@ func (r *DatabaseReceiver) GetConversationItems() ([]models.ConversationItem, er
 
 func (r *DatabaseReceiver) GetConversationItem(id string) (*models.ConversationItem, error) {
 	var item *models.ConversationItem
+
+	log.Printf("conversation ID: %s", id)
 
 	err := r.Db.View(func(txn *badger.Txn) error {
 		it, err := txn.Get([]byte("conversation:" + id))

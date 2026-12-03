@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:grpc/grpc.dart';
 import 'package:turtagent_hub/core/data/models/database_types.dart';
 import 'package:turtagent_hub/generated/protobuf/turtagent.pbgrpc.dart';
@@ -16,10 +17,14 @@ class AgentRpcService {
     _client = TurtAgentStreamServiceClient(_channel);
   }
 
-  Stream<AssistantMessage> streamPrompt(String userPrompt) async* {
+  Stream<AssistantMessage> streamPrompt(String userPrompt, String id) async* {
     await cancelCurrentStream();
 
-    final request = PromptRequest()..prompt = userPrompt;
+    debugPrint('ID: $id');
+
+    final request = PromptRequest()
+      ..prompt = userPrompt
+      ..id = id;
 
     try {
       _currentStream = _client.generateResponse(request);

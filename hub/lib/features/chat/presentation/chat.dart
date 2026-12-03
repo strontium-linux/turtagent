@@ -211,7 +211,9 @@ class _ChatContainerState extends ConsumerState<ChatContainer> {
       _isNewChat = false;
     }
 
-    final stream = _agentRpcService.streamPrompt(text).asBroadcastStream();
+    final stream = _agentRpcService
+        .streamPrompt(text, _currentChat.id)
+        .asBroadcastStream();
 
     setState(() {
       _isGenerating = true;
